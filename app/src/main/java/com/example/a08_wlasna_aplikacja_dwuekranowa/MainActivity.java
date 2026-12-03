@@ -1,3 +1,4 @@
+
 package com.example.a08_wlasna_aplikacja_dwuekranowa;
 
 import android.content.Intent;
@@ -7,14 +8,17 @@ import android.view.MenuItem;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
@@ -34,12 +38,16 @@ public class MainActivity extends AppCompatActivity {
     private CheckBox cbCheese, cbMushroom, cbSalami;
     private EditText etAddress;
 
+    private ScrollView sectionForm;
+    private View sectionSettings;
+    private Toolbar toolbar;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
+        toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         setTitle("Zamówienie pizzy");
 
@@ -48,6 +56,9 @@ public class MainActivity extends AppCompatActivity {
         cbMushroom = findViewById(R.id.cbMushroom);
         cbSalami = findViewById(R.id.cbSalami);
         etAddress = findViewById(R.id.etAddress);
+
+        sectionForm = findViewById(R.id.sectionForm);
+        sectionSettings = findViewById(R.id.sectionSettings);
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.sizes, android.R.layout.simple_spinner_item);
@@ -64,6 +75,30 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAbout).setOnClickListener(v -> {
             startActivity(new Intent(this, AboutActivity.class));
+        });
+
+        setUpBottomNavigation();
+    }
+
+    private void setUpBottomNavigation() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+
+        bottomNav.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_form) {
+                sectionForm.setVisibility(View.VISIBLE);
+                sectionSettings.setVisibility(View.GONE);
+                setTitle("Zamówienie pizzy");
+                return true;
+            }
+
+            if (item.getItemId() == R.id.nav_settings) {
+                sectionForm.setVisibility(View.GONE);
+                sectionSettings.setVisibility(View.VISIBLE);
+                setTitle("Ustawienia");
+                return true;
+            }
+
+            return false;
         });
     }
 
@@ -115,12 +150,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void openSummary() {
         StringBuilder toppings = new StringBuilder();
+
         if (cbCheese.isChecked()) toppings.append("ser ");
         if (cbMushroom.isChecked()) toppings.append("pieczarki ");
         if (cbSalami.isChecked()) toppings.append("salami ");
+
         if (toppings.length() == 0) toppings.append("brak");
 
         int price = 20 + (spSize.getSelectedItemPosition() * 5);
+
         if (cbCheese.isChecked()) price += 3;
         if (cbMushroom.isChecked()) price += 4;
         if (cbSalami.isChecked()) price += 5;
@@ -130,6 +168,7 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra(SummaryActivity.EXTRA_TOPPINGS, toppings.toString().trim());
         intent.putExtra(SummaryActivity.EXTRA_ADDRESS, etAddress.getText().toString().trim());
         intent.putExtra(SummaryActivity.EXTRA_PRICE, price);
+
         summaryLauncher.launch(intent);
     }
 }

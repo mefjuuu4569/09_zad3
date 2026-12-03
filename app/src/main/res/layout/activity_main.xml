@@ -18,7 +18,9 @@
         app:titleTextColor="#FFFFFF"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
+    <!-- Sekcja zamówienia -->
     <ScrollView
+        android:id="@+id/sectionForm"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -95,5 +97,30 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Sekcja ustawień -->
+    <LinearLayout
+        android:id="@+id/sectionSettings"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ustawienia aplikacji"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/menu_bottom" />
 
 </LinearLayout>
