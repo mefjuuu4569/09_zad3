@@ -4,18 +4,23 @@
 
     <item
         android:id="@+id/action_share"
-        android:title="@string/action_share"
+        android:title="Udostępnij"
         android:icon="@drawable/ic_share"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_clear"
-        android:title="@string/action_clear"
+        android:title="Wyczyść formularz"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_about"
-        android:title="@string/action_about"
+        android:title="O aplikacji"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_reset_settings"
+        android:title="Przywróć domyślne"
         app:showAsAction="never" />
 
 </menu>

@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.Toolbar;
@@ -25,16 +26,24 @@ import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
 
-    private final ActivityResultLauncher<Intent> summaryLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    String number = result.getData().getStringExtra(SummaryActivity.EXTRA_NUMBER);
-                    Snackbar.make(findViewById(R.id.main),
-                            getString(R.string.order_number, number),
-                            Snackbar.LENGTH_LONG).show();
-                }
-            });
+    private final ActivityResultLauncher<Intent> summaryLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK
+                                && result.getData() != null) {
+
+                            String number = result.getData().getStringExtra(
+                                    SummaryActivity.EXTRA_NUMBER
+                            );
+
+                            Snackbar.make(
+                                    findViewById(R.id.main),
+                                    getString(R.string.order_number, number),
+                                    Snackbar.LENGTH_LONG
+                            ).show();
+                        }
+                    });
 
     private Spinner spSize;
     private CheckBox cbCheese, cbMushroom, cbSalami;
@@ -77,8 +86,15 @@ public class MainActivity extends AppCompatActivity {
         tvSettingsSummary = findViewById(R.id.tvSettingsSummary);
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.sizes, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this,
+                R.array.sizes,
+                android.R.layout.simple_spinner_item
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
         spSize.setAdapter(adapter);
 
         findViewById(R.id.btnNext).setOnClickListener(v -> {
@@ -86,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Podaj adres", Toast.LENGTH_SHORT).show();
                 return;
             }
+
             openSummary();
         });
 
@@ -121,25 +138,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setUpSettingsListeners() {
-        switchNotifications.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            updateSettingsSummary();
-        });
+        switchNotifications.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> updateSettingsSummary()
+        );
 
-        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            updateSettingsSummary();
-        });
+        switchDarkMode.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> updateSettingsSummary()
+        );
 
-        switchSound.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            updateSettingsSummary();
-        });
+        switchSound.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> updateSettingsSummary()
+        );
 
-        switchAutoSave.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            updateSettingsSummary();
-        });
+        switchAutoSave.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> updateSettingsSummary()
+        );
     }
 
     private void updateSettingsSummary() {
-        StringBuilder summary = new StringBuilder("Włączone ustawienia:\n");
+        StringBuilder summary = new StringBuilder(
+                "Włączone ustawienia:\n"
+        );
 
         if (switchNotifications.isChecked()) {
             summary.append("• Powiadomienia\n");
@@ -162,6 +181,32 @@ public class MainActivity extends AppCompatActivity {
         }
 
         tvSettingsSummary.setText(summary.toString());
+    }
+
+    private void resetSettings() {
+        switchNotifications.setChecked(true);
+        switchDarkMode.setChecked(false);
+        switchSound.setChecked(true);
+        switchAutoSave.setChecked(false);
+
+        updateSettingsSummary();
+
+        Toast.makeText(
+                this,
+                "Przywrócono ustawienia domyślne",
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void showResetConfirmation() {
+        new AlertDialog.Builder(this)
+                .setTitle("Przywróć ustawienia")
+                .setMessage(
+                        "Czy na pewno chcesz przywrócić ustawienia domyślne?"
+                )
+                .setPositiveButton("Tak", (dialog, which) -> resetSettings())
+                .setNegativeButton("Anuluj", null)
+                .show();
     }
 
     @Override
@@ -189,6 +234,11 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
 
+        if (id == R.id.action_reset_settings) {
+            showResetConfirmation();
+            return true;
+        }
+
         return super.onOptionsItemSelected(item);
     }
 
@@ -199,13 +249,20 @@ public class MainActivity extends AppCompatActivity {
         cbSalami.setChecked(false);
         etAddress.setText("");
 
-        Toast.makeText(this, "Formularz wyczyszczony", Toast.LENGTH_SHORT).show();
+        Toast.makeText(
+                this,
+                "Formularz wyczyszczony",
+                Toast.LENGTH_SHORT
+        ).show();
     }
 
     private void shareApp() {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_TEXT, "Zamów pyszną pizzę w naszej aplikacji!");
+        intent.putExtra(
+                Intent.EXTRA_TEXT,
+                "Zamów pyszną pizzę w naszej aplikacji!"
+        );
 
         startActivity(Intent.createChooser(intent, "Udostępnij przez"));
     }
@@ -213,22 +270,53 @@ public class MainActivity extends AppCompatActivity {
     private void openSummary() {
         StringBuilder toppings = new StringBuilder();
 
-        if (cbCheese.isChecked()) toppings.append("ser ");
-        if (cbMushroom.isChecked()) toppings.append("pieczarki ");
-        if (cbSalami.isChecked()) toppings.append("salami ");
+        if (cbCheese.isChecked()) {
+            toppings.append("ser ");
+        }
 
-        if (toppings.length() == 0) toppings.append("brak");
+        if (cbMushroom.isChecked()) {
+            toppings.append("pieczarki ");
+        }
+
+        if (cbSalami.isChecked()) {
+            toppings.append("salami ");
+        }
+
+        if (toppings.length() == 0) {
+            toppings.append("brak");
+        }
 
         int price = 20 + (spSize.getSelectedItemPosition() * 5);
 
-        if (cbCheese.isChecked()) price += 3;
-        if (cbMushroom.isChecked()) price += 4;
-        if (cbSalami.isChecked()) price += 5;
+        if (cbCheese.isChecked()) {
+            price += 3;
+        }
+
+        if (cbMushroom.isChecked()) {
+            price += 4;
+        }
+
+        if (cbSalami.isChecked()) {
+            price += 5;
+        }
 
         Intent intent = new Intent(this, SummaryActivity.class);
-        intent.putExtra(SummaryActivity.EXTRA_SIZE, spSize.getSelectedItem().toString());
-        intent.putExtra(SummaryActivity.EXTRA_TOPPINGS, toppings.toString().trim());
-        intent.putExtra(SummaryActivity.EXTRA_ADDRESS, etAddress.getText().toString().trim());
+
+        intent.putExtra(
+                SummaryActivity.EXTRA_SIZE,
+                spSize.getSelectedItem().toString()
+        );
+
+        intent.putExtra(
+                SummaryActivity.EXTRA_TOPPINGS,
+                toppings.toString().trim()
+        );
+
+        intent.putExtra(
+                SummaryActivity.EXTRA_ADDRESS,
+                etAddress.getText().toString().trim()
+        );
+
         intent.putExtra(SummaryActivity.EXTRA_PRICE, price);
 
         summaryLauncher.launch(intent);
