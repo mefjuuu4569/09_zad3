@@ -5,17 +5,19 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
-import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -39,8 +41,15 @@ public class MainActivity extends AppCompatActivity {
     private EditText etAddress;
 
     private ScrollView sectionForm;
-    private View sectionSettings;
+    private ScrollView sectionSettings;
     private Toolbar toolbar;
+
+    private SwitchCompat switchNotifications;
+    private SwitchCompat switchDarkMode;
+    private SwitchCompat switchSound;
+    private SwitchCompat switchAutoSave;
+
+    private TextView tvSettingsSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +69,13 @@ public class MainActivity extends AppCompatActivity {
         sectionForm = findViewById(R.id.sectionForm);
         sectionSettings = findViewById(R.id.sectionSettings);
 
+        switchNotifications = findViewById(R.id.switchNotifications);
+        switchDarkMode = findViewById(R.id.switchDarkMode);
+        switchSound = findViewById(R.id.switchSound);
+        switchAutoSave = findViewById(R.id.switchAutoSave);
+
+        tvSettingsSummary = findViewById(R.id.tvSettingsSummary);
+
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.sizes, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -78,6 +94,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         setUpBottomNavigation();
+        setUpSettingsListeners();
+        updateSettingsSummary();
     }
 
     private void setUpBottomNavigation() {
@@ -100,6 +118,50 @@ public class MainActivity extends AppCompatActivity {
 
             return false;
         });
+    }
+
+    private void setUpSettingsListeners() {
+        switchNotifications.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            updateSettingsSummary();
+        });
+
+        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            updateSettingsSummary();
+        });
+
+        switchSound.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            updateSettingsSummary();
+        });
+
+        switchAutoSave.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            updateSettingsSummary();
+        });
+    }
+
+    private void updateSettingsSummary() {
+        StringBuilder summary = new StringBuilder("Włączone ustawienia:\n");
+
+        if (switchNotifications.isChecked()) {
+            summary.append("• Powiadomienia\n");
+        }
+
+        if (switchDarkMode.isChecked()) {
+            summary.append("• Tryb ciemny\n");
+        }
+
+        if (switchSound.isChecked()) {
+            summary.append("• Dźwięki\n");
+        }
+
+        if (switchAutoSave.isChecked()) {
+            summary.append("• Automatyczny zapis\n");
+        }
+
+        if (summary.toString().equals("Włączone ustawienia:\n")) {
+            summary.append("Brak");
+        }
+
+        tvSettingsSummary.setText(summary.toString());
     }
 
     @Override
